@@ -1,27 +1,54 @@
-# 7-Face Webcam Detector
+# Face Detection & Recognition (YuNet + SFace)
 
-A simple, lightweight webcam application that detects and recognizes **up to 7 people** using OpenCV's built-in **YuNet** (face detector) and **SFace** (face recognizer).
+A lightweight real-time face detection and recognition application (web UI + desktop OpenCV) that identifies **up to 7 people** (`MAX_PEOPLE = 7`) using OpenCV Zoo's **YuNet** detector and **SFace** recognizer.
+
+## Model Architecture & Pipeline
+
+The recognition pipeline runs in three sequential stages:
+
+1. **Stage 1 — Face Detection (`YuNet`)**
+   - **Model:** `face_detection_yunet_2023mar.onnx` (via `cv2.FaceDetectorYN`)
+   - **Role:** Anchor-free, lightweight CNN face detector that localizes faces and predicts 5 facial landmarks per face (right eye, left eye, nose tip, right mouth corner, left mouth corner).
+   - **Configuration (`app.py`):**
+     - `score_threshold = 0.8`
+     - `nms_threshold = 0.3`
+     - `top_k = 5000`
+     - Dynamic input resolution synced per frame via `detector.setInputSize((width, height))`
+
+2. **Stage 2 — Face Alignment & Feature Extraction (`SFace`)**
+   - **Model:** `face_recognition_sface_2021dec.onnx` (via `cv2.FaceRecognizerSF`)
+   - **Role:**
+     1. **Alignment (`alignCrop`):** Uses the 5 YuNet landmarks to warp and crop the detected face into a canonical pose.
+     2. **Embedding (`feature`):** Extracts a discriminative deep face embedding vector for the aligned face.
+
+3. **Stage 3 — Identity Matching (Cosine Similarity)**
+   - **Metric:** `cv2.FaceRecognizerSF_FR_COSINE`
+   - **Logic:** Each detected face embedding is compared against all stored reference embeddings in `faces/<person_name>/`.
+   - **Threshold:** `DEFAULT_THRESHOLD = 0.38` (OpenCV's recommended SFace cosine threshold is ~`0.363`). Predictions below the threshold are labeled `Unknown`; otherwise the highest-scoring person is returned with a 0–100% confidence score.
+   - **Auto-Download:** `ensure_models()` automatically downloads both ONNX models from `opencv/opencv_zoo` into `models/` if missing.
 
 ## Folder Structure
 
-```
-Phaltu/
-├── app.py               # Main webcam face recognition app
-├── requirements.txt     # Python dependencies (opencv-python, numpy)
-├── faces/               # Put photos of your 7 people here (1 folder per person)
-│   ├── person_1/
-│   ├── person_2/
-│   ├── ...
-│   └── person_7/
-├── models/              # Auto-downloaded ONNX models (YuNet & SFace)
-└── snapshots/           # Saved webcam snapshots (press 'S')
+```text
+Face_Detection/
+├── app.py                   # Core YuNet+SFace pipeline & desktop OpenCV app
+├── web_app.py               # Flask web server & REST API (thread-safe model lock)
+├── faces/                   # Reference photos (1 subfolder per person, max 7 folders)
+├── models/                  # ONNX weights (YuNet & SFace)
+├── snapshots/               # Saved desktop snapshots (gitignored)
+├── static/                  # Web frontend JS & CSS
+├── templates/index.html     # Web UI template
+├── requirements.txt         # Python dependencies
+├── requirements-web.txt     # Web deployment dependencies (Flask + gunicorn)
+└── render.yaml              # Render web service configuration
 ```
 
-## How to Add Your 7 People
+## Setup & Installation
 
-1. Open the `faces/` folder.
-2. Rename `person_1` through `person_7` to each person's name (e.g. `Ankush`, `Rahul`, etc.).
-3. Drop **1 to 5 clear, front-facing photos** (`.jpg`, `.png`, `.webp`) into each person's folder.
+```powershell
+cd Face_Detection
+pip install -r requirements.txt
+```
 
 ## How to Run
 
@@ -29,21 +56,31 @@ Phaltu/
 ```powershell
 python web_app.py
 ```
-Then open **http://127.0.0.1:5000** in your browser, click **Start Camera**, and upload or capture your 7 people directly in the UI.
+Open **http://127.0.0.1:5000** in your browser to start the webcam, adjust the recognition threshold (`0.15`–`0.85`), and upload/manage up to 7 people.
 
 ### Option 2: Desktop OpenCV Window
 ```powershell
 python app.py
 ```
 
-### Optional Flags
-- Use a different webcam: `python app.py --camera 1`
-- Test on a single photo: `python app.py --image path/to/photo.jpg`
-- Adjust matching strictness: `python app.py --threshold 0.42`
+**Optional CLI Flags (`app.py`):**
+- Select camera index: `python app.py --camera 1`
+- Run on a static image: `python app.py --image path/to/photo.jpg`
+- Set initial cosine threshold: `python app.py --threshold 0.42`
 
-## Controls (While Camera Is Open)
+**Desktop Controls:**
+- `Q` / `Esc`: Quit
+- `R`: Reload reference faces from `faces/`
+- `S`: Save a snapshot to `snapshots/`
+- `+` / `-`: Adjust recognition threshold live
 
-- **Q** or **Esc**: Quit
-- **R**: Reload `faces/` folder (after adding or changing photos)
-- **S**: Save a snapshot to `snapshots/`
-- **+** / **-**: Increase or decrease recognition threshold live
+## Web API Endpoints (`web_app.py`)
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/` | `GET` | Serves the web UI (`templates/index.html`) |
+| `/api/people` | `GET` | Lists loaded people and reference photo counts |
+| `/api/people` | `POST` | Uploads photos (`name`, `photos`) and reloads embeddings |
+| `/api/people/<name>` | `DELETE` | Deletes a person's folder and reloads embeddings |
+| `/api/reload` | `POST` | Reloads all reference faces from `faces/` |
+| `/api/recognize` | `POST` | Runs YuNet + SFace on a single uploaded `frame` with `threshold` |
