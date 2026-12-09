@@ -8,6 +8,10 @@ A unified repository for Machine Learning and Deep Learning projects, pretrained
 ML/
 ├── README.md                  # Repository overview and model summary (this file)
 ├── .gitignore                 # Root Python, virtual environment, and OS ignore rules
+├── ChurnPrediction-main/      # Telco Customer Churn prediction (SMOTEENN + DecisionTree/RandomForest)
+│   ├── README.md              # Detailed preprocessing, resampling & model documentation
+│   ├── churn.ipynb            # Data cleaning, EDA, tenure binning & one-hot encoding
+│   └── model.ipynb            # Model training & evaluation with SMOTEENN
 ├── Face_Detection/            # Real-time 7-person face detection & recognition (YuNet + SFace)
 │   ├── README.md              # Detailed model & pipeline documentation
 │   ├── app.py                 # Desktop OpenCV webcam / image recognition app
@@ -38,6 +42,7 @@ ML/
 
 | Project | Task | Model / Architecture | Framework / Format | Entry Points | Details |
 | :--- | :--- | :--- | :--- | :--- | :--- |
+| **ChurnPrediction-main** | Customer Churn Classification (Telco dataset) | **Random Forest** & **Decision Tree** with **SMOTEENN** resampling | scikit-learn, imbalanced-learn (Jupyter) | `churn.ipynb`, `model.ipynb` | [ChurnPrediction-main/README.md](ChurnPrediction-main/README.md) |
 | **Face_Detection** | Face Detection & Identity Recognition (up to 7 people) | **YuNet** (`face_detection_yunet_2023mar`) + **SFace** (`face_recognition_sface_2021dec`) with Cosine Similarity | OpenCV Zoo (ONNX) + Flask | `web_app.py`, `app.py` | [Face_Detection/README.md](Face_Detection/README.md) |
 | **HousePrice** | Tabular Regression (`SalePrice` prediction) | **HistGradientBoostingRegressor**, **ExtraTreesRegressor**, **RandomForestRegressor** (`ColumnTransformer` pipeline) | scikit-learn (Jupyter) | `housepriced.ipynb` | [HousePrice/README.md](HousePrice/README.md) |
 | **HumanDetection** | Pedestrian Detection & Instance Segmentation | **Mask R-CNN ResNet-50 FPN** (fine-tuned) + **Faster R-CNN** (ResNet-50 FPN / MobileNetV2) | PyTorch / TorchVision (Jupyter) | `humandetection.ipynb` | [HumanDetection/README.md](HumanDetection/README.md) |
@@ -52,6 +57,7 @@ ML/
    cd ML-DL_Library
    ```
 2. Navigate to any project folder and follow the setup and run instructions in its `README.md`:
+   - [Customer Churn Prediction](ChurnPrediction-main/README.md)
    - [Face Detection & Recognition](Face_Detection/README.md)
    - [Ames Housing Price Prediction](HousePrice/README.md)
    - [Pedestrian Detection & Segmentation](HumanDetection/README.md)
