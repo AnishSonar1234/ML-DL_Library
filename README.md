@@ -1,6 +1,6 @@
 # ML & DL Library
 
-A unified repository for Machine Learning and Deep Learning projects, pretrained/custom model pipelines, and interactive web/desktop inference applications.
+A unified repository for Machine Learning and Deep Learning projects, pretrained/custom model pipelines, training notebooks, and interactive web/desktop inference applications.
 
 ## Directory Structure
 
@@ -17,12 +17,21 @@ ML/
 │   ├── static/ & templates/   # Web frontend (HTML/CSS/JS)
 │   ├── requirements.txt       # Python dependencies
 │   └── render.yaml            # Render deployment configuration
-└── ObjectDetection/           # Real-time object detection & instance segmentation (Mask R-CNN)
-    ├── README.md              # Detailed model & architecture documentation
-    ├── app.py                 # Flask web application & REST API
-    ├── live_detect.py         # Multi-threaded OpenCV webcam / video detector
-    ├── templates/             # Web frontend (HTML5 canvas overlay)
-    └── .gitignore             # Ignores venv/, __pycache__/, and *.pth weights
+├── HousePrice/                # Ames Housing tabular regression pipeline
+│   ├── README.md              # Detailed cleaning, preprocessing & model documentation
+│   └── housepriced.ipynb      # Kaggle notebook (HistGradientBoosting, ExtraTrees, RandomForest)
+├── HumanDetection/            # Pedestrian detection & instance segmentation (PennFudanPed)
+│   ├── README.md              # Detailed Mask R-CNN / Faster R-CNN fine-tuning documentation
+│   └── humandetection.ipynb   # Kaggle notebook (training, evaluation, visualization)
+├── ObjectDetection/           # Real-time object detection & instance segmentation (Mask R-CNN)
+│   ├── README.md              # Detailed model & architecture documentation
+│   ├── app.py                 # Flask web application & REST API
+│   ├── live_detect.py         # Multi-threaded OpenCV webcam / video detector
+│   ├── templates/             # Web frontend (HTML5 canvas overlay)
+│   └── .gitignore             # Ignores venv/, __pycache__/, and *.pth weights
+└── Titanic/                   # Titanic survival binary classification
+    ├── README.md              # Detailed EDA, feature engineering & model documentation
+    └── titanic.ipynb          # Kaggle notebook (LogisticRegression, DecisionTree, RandomForest)
 ```
 
 ## Model Summary
@@ -30,7 +39,10 @@ ML/
 | Project | Task | Model / Architecture | Framework / Format | Entry Points | Details |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **Face_Detection** | Face Detection & Identity Recognition (up to 7 people) | **YuNet** (`face_detection_yunet_2023mar`) + **SFace** (`face_recognition_sface_2021dec`) with Cosine Similarity | OpenCV Zoo (ONNX) + Flask | `web_app.py`, `app.py` | [Face_Detection/README.md](Face_Detection/README.md) |
+| **HousePrice** | Tabular Regression (`SalePrice` prediction) | **HistGradientBoostingRegressor**, **ExtraTreesRegressor**, **RandomForestRegressor** (`ColumnTransformer` pipeline) | scikit-learn (Jupyter) | `housepriced.ipynb` | [HousePrice/README.md](HousePrice/README.md) |
+| **HumanDetection** | Pedestrian Detection & Instance Segmentation | **Mask R-CNN ResNet-50 FPN** (fine-tuned) + **Faster R-CNN** (ResNet-50 FPN / MobileNetV2) | PyTorch / TorchVision (Jupyter) | `humandetection.ipynb` | [HumanDetection/README.md](HumanDetection/README.md) |
 | **ObjectDetection** | Object Detection & Instance Segmentation (COCO classes) | **Mask R-CNN ResNet-50 FPN v2** (`maskrcnn_resnet50_fpn_v2`) | PyTorch / TorchVision (`.pth`) + Flask | `app.py`, `live_detect.py` | [ObjectDetection/README.md](ObjectDetection/README.md) |
+| **Titanic** | Binary Classification (`Survived` prediction) | **Logistic Regression**, **Decision Tree**, **Random Forest** (`StandardScaler` + one-hot encoding) | scikit-learn (Jupyter) | `titanic.ipynb` | [Titanic/README.md](Titanic/README.md) |
 
 ## Quick Start
 
@@ -39,6 +51,9 @@ ML/
    git clone https://github.com/AnishSonar1234/ML-DL_Library.git
    cd ML-DL_Library
    ```
-2. Navigate to the project folder you want to run and follow the setup instructions in its `README.md`:
+2. Navigate to any project folder and follow the setup and run instructions in its `README.md`:
    - [Face Detection & Recognition](Face_Detection/README.md)
+   - [Ames Housing Price Prediction](HousePrice/README.md)
+   - [Pedestrian Detection & Segmentation](HumanDetection/README.md)
    - [Object Detection & Instance Segmentation](ObjectDetection/README.md)
+   - [Titanic Survival Prediction](Titanic/README.md)
