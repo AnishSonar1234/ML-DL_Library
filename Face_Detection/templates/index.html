@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>7-Face Webcam Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <h1>7-Face Detector</h1>
+      </div>
+      <div class="status-pills">
+        <span id="peopleBadge" class="pill">0 / {{ max_people }} people</span>
+        <span id="latencyBadge" class="pill pill-muted">Idle</span>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="card camera-card">
+        <div class="video-stage">
+          <video id="webcam" class="mirrored" autoplay playsinline muted></video>
+          <canvas id="overlay"></canvas>
+          <div id="cameraPlaceholder" class="placeholder">
+            <p>Camera is off</p>
+            <span>Click <strong>Start Camera</strong> to begin live face detection.</span>
+          </div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="btn-group">
+            <button id="toggleCamBtn" class="btn btn-primary">Start Camera</button>
+            <button id="flipCamBtn" class="btn btn-secondary" type="button">Flip Camera</button>
+            <button id="snapshotBtn" class="btn btn-secondary" disabled>Snapshot</button>
+          </div>
+
+          <label class="threshold-control" for="thresholdSlider">
+            <span>Match Threshold: <strong id="thresholdValue">{{ "%.2f"|format(default_threshold) }}</strong></span>
+            <input
+              id="thresholdSlider"
+              type="range"
+              min="0.15"
+              max="0.75"
+              step="0.01"
+              value="{{ default_threshold }}"
+            />
+          </label>
+        </div>
+
+        <div id="detectedBanner" class="detected-banner">
+          Waiting for camera...
+        </div>
+      </section>
+
+      <aside class="card roster-card">
+        <div class="roster-header">
+          <h2>Known People (Max {{ max_people }})</h2>
+          <button id="reloadBtn" class="btn btn-ghost" title="Reload faces/ folder">Reload</button>
+        </div>
+
+        <ul id="peopleList" class="people-list"></ul>
+
+        <form id="addPersonForm" class="add-form">
+          <h3>Add / Update Person</h3>
+          <input
+            id="personName"
+            type="text"
+            placeholder="Person's name (e.g. Ankush)"
+            maxlength="40"
+            required
+          />
+          <input
+            id="personPhotos"
+            type="file"
+            accept="image/*"
+            multiple
+          />
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Upload Photos</button>
+            <button type="button" id="captureAddBtn" class="btn btn-secondary" disabled>
+              Capture from Cam
+            </button>
+          </div>
+          <p id="formMessage" class="form-message"></p>
+        </form>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    window.APP_CONFIG = {
+      maxPeople: {{ max_people }},
+      defaultThreshold: {{ default_threshold }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: seven-face-detector
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-web.txt
+    startCommand: gunicorn -w 1 --threads 4 -b 0.0.0.0:$PORT web_app:flask_app
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
